@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram User Scraping & DM Automation Flowchart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #24a1de;
+            --accent-color: #ff8c00;
+            --dark-color: #0a192f;
+            --light-color: #f5f8fa;
+            --gradient-start: #0088cc;
+            --gradient-end: #24a1de;
+            --ai-purple: #7c3aed;
+            --ai-blue: #3b82f6;
+            --ai-cyan: #06b6d4;
+            --ai-pink: #ec4899;
+            --neon-glow: 0 0 20px rgba(0, 136, 204, 0.7);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+            color: #e6f1ff;
+            padding: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .bg-animation span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            animation: move 25s linear infinite;
+            bottom: -150px;
+        }
+
+        .bg-animation span:nth-child(1) {
+            left: 25%;
+            width: 80px;
+            height: 80px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation span:nth-child(2) {
+            left: 10%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 2s;
+            animation-duration: 12s;
+        }
+
+        .bg-animation span:nth-child(3) {
+            left: 70%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 4s;
+        }
+
+        .bg-animation span:nth-child(4) {
+            left: 40%;
+            width: 60px;
+            height: 60px;
+            animation-delay: 0s;
+            animation-duration: 18s;
+        }
+
+        .bg-animation span:nth-child(5) {
+            left: 65%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation span:nth-child(6) {
+            left: 75%;
+            width: 110px;
+            height: 110px;
+            animation-delay: 3s;
+        }
+
+        .bg-animation span:nth-child(7) {
+            left: 35%;
+            width: 150px;
+            height: 150px;
+            animation-delay: 7s;
+        }
+
+        .bg-animation span:nth-child(8) {
+            left: 50%;
+            width: 25px;
+            height: 25px;
+            animation-delay: 15s;
+            animation-duration: 45s;
+        }
+
+        .bg-animation span:nth-child(9) {
+            left: 20%;
+            width: 15px;
+            height: 15px;
+            animation-delay: 2s;
+            animation-duration: 35s;
+        }
+
+        .bg-animation span:nth-child(10) {
+            left: 85%;
+            width: 150px;
+            height: 150px;
+            animation-delay: 0s;
+            animation-duration: 11s;
+        }
+
+        @keyframes move {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+                border-radius: 0;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+                border-radius: 50%;
+            }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://picsum.photos/seed/techpattern/1200/400.jpg');
+            background-size: cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header h1 {
+            font-weight: 800;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            line-height: 1.6;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-blue));
+            color: white;
+            font-size: 0.9rem;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-top: 20px;
+            display: inline-block;
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(124, 58, 237, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Flowchart Container */
+        .flowchart-container {
+            background: rgba(17, 34, 64, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 60px auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flowchart-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 136, 204, 0.1), rgba(36, 161, 222, 0.1));
+            z-index: -1;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--ai-cyan), var(--ai-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(135deg, var(--ai-cyan), var(--ai-purple));
+            border-radius: 3px;
+        }
+
+        /* Flowchart Steps */
+        .flowchart {
+            position: relative;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .flowchart-step {
+            display: flex;
+            margin-bottom: 50px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .flowchart-step.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .flowchart-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-right: 30px;
+            flex-shrink: 0;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 136, 204, 0.3);
+            position: relative;
+        }
+
+        .step-number::after {
+            content: "";
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            opacity: 0.2;
+            z-index: -1;
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.5;
+            }
+            70% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        .step-content {
+            background: rgba(26, 32, 44, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            flex-grow: 1;
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .step-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 136, 204, 0.05), rgba(36, 161, 222, 0.05));
+            z-index: -1;
+        }
+
+        .step-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-title i {
+            margin-right: 15px;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--ai-cyan), var(--ai-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .step-description {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #ccd6f6;
+        }
+
+        .node-details {
+            background: rgba(10, 25, 47, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .node-title {
+            font-weight: 600;
+            color: var(--ai-cyan);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        .node-title i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .node-description {
+            font-size: 1rem;
+            color: #8892b0;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .node-configuration {
+            background: rgba(17, 34, 64, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .node-configuration h6 {
+            font-weight: 600;
+            color: #e6f1ff;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .node-configuration ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .node-configuration li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #8892b0;
+        }
+
+        .flowchart-step::after {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 60px;
+            width: 3px;
+            height: calc(100% - 30px);
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+            z-index: 1;
+        }
+
+        .flowchart-step:last-child::after {
+            display: none;
+        }
+
+        .code-block {
+            background: #0d1117;
+            color: #e6edf3;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-block .comment {
+            color: #8b949e;
+        }
+
+        .code-block .keyword {
+            color: #ff7b72;
+        }
+
+        .code-block .string {
+            color: #a5d6ff;
+        }
+
+        .code-block .function {
+            color: #d2a8ff;
+        }
+
+        .ai-tech-badge {
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-blue));
+            color: white;
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-left: 15px;
+            display: inline-block;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.3);
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 136, 204, 0.4);
+        }
+
+        .collapsible {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+
+        .collapsible.active {
+            max-height: 2000px;
+            transition: max-height 0.7s ease-in;
+        }
+
+        /* Visual Flowchart */
+        .visual-flowchart {
+            background: rgba(17, 34, 64, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 60px auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-flowchart-container {
+            position: relative;
+            height: 800px;
+            margin: 0 auto;
+        }
+
+        .flowchart-node {
+            position: absolute;
+            width: 200px;
+            padding: 20px;
+            background: rgba(26, 32, 44, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 2;
+        }
+
+        .flowchart-node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            z-index: 3;
+        }
+
+        .flowchart-node i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+            background: linear-gradient(135deg, var(--ai-cyan), var(--ai-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .flowchart-node h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e6f1ff;
+            margin-bottom: 5px;
+        }
+
+        .flowchart-node p {
+            font-size: 0.8rem;
+            color: #8892b0;
+            margin: 0;
+        }
+
+        .flowchart-connector {
+            position: absolute;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            z-index: 1;
+            border-radius: 3px;
+        }
+
+        /* Node Details Accordion */
+        .accordion {
+            margin-top: 40px;
+        }
+
+        .accordion-item {
+            background: rgba(26, 32, 44, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .accordion-button {
+            background: rgba(26, 32, 44, 0.9);
+            color: #e6f1ff;
+            font-weight: 600;
+            padding: 15px 20px;
+            border: none;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: rgba(0, 136, 204, 0.2);
+            color: var(--primary-color);
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+            border: none;
+        }
+
+        .accordion-button i {
+            margin-right: 10px;
+            color: var(--ai-cyan);
+        }
+
+        .accordion-body {
+            background: rgba(17, 34, 64, 0.7);
+            padding: 20px;
+            color: #8892b0;
+        }
+
+        .accordion-body p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .accordion-body ul {
+            margin-bottom: 0;
+        }
+
+        .accordion-body li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .flowchart-step {
+                flex-direction: column;
+            }
+
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .flowchart-step::after {
+                left: 30px;
+                top: 90px;
+                height: calc(100% - 60px);
+            }
+
+            .visual-flowchart-container {
+                height: 1200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .step-title {
+                font-size: 1.5rem;
+            }
+
+            .step-description {
+                font-size: 1rem;
+            }
+
+            .flowchart-node {
+                width: 150px;
+                padding: 15px;
+            }
+
+            .visual-flowchart-container {
+                height: 1400px;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a192f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-circle {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--ai-purple), var(--ai-blue));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.6);
+        }
+
+        /* Scroll to Top Button */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 100px;
+            width: 50px;
+            height: 50px;
+            background: rgba(26, 32, 44, 0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .scroll-top:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div class="loader" id="loader">
+        <div class="loader-circle"></div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Telegram User Scraping & DM Automation</h1>
+            <p>Complete workflow process for scraping users from Telegram channels and sending them DMs using n8n</p>
+            <div class="ai-badge">Powered by AI Technology</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Step-by-Step Flowchart -->
+        <section class="flowchart-container">
+            <h2 class="section-title">Workflow Process</h2>
+            <div class="flowchart">
+                <!-- Step 1: Create Telegram Bot -->
+                <div class="flowchart-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fab fa-telegram"></i>
+                            Create Telegram Bot
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            The first step is to create a Telegram Bot that will interact with your n8n workflow. This bot will allow you to connect with the Telegram API.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-cog"></i>
+                                Create a bot using BotFather
+                            </div>
+                            <div class="node-description">
+                                Search for BotFather in Telegram and use the /newbot command to create a new bot. After creating the bot, you will receive an API token that you need to configure in n8n.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step1-details')">Show Details</button>
+                            <div id="step1-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>BotFather Commands:</h6>
+                                    <ul>
+                                        <li>/newbot - Create a new bot</li>
+                                        <li>/token - Get bot token</li>
+                                        <li>/setname - Set bot name</li>
+                                        <li>/setdescription - Set bot description</li>
+                                        <li>/setuserpic - Set bot profile picture</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Add Bot to Channels -->
+                <div class="flowchart-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-users"></i>
+                            Add Bot as Admin to Channels
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Add the bot as an admin to all 20 Telegram channels so that it can access user data from those channels.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-user-shield"></i>
+                                Grant admin permissions
+                            </div>
+                            <div class="node-description">
+                                Add the bot as an admin in each channel and grant it necessary permissions, especially "Read Messages" and "See Members" permissions.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step2-details')">Show Details</button>
+                            <div id="step2-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Steps to add bot as admin:</h6>
+                                    <ul>
+                                        <li>Go to channel settings</li>
+                                        <li>Administrators > Add Admin</li>
+                                        <li>Search and select your bot</li>
+                                        <li>Grant necessary permissions</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Create n8n Workflow -->
+                <div class="flowchart-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-project-diagram"></i>
+                            Create n8n Workflow
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Create a new workflow in n8n that will scrape users from Telegram channels and send them DMs.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-plus-circle"></i>
+                                Create a new workflow
+                            </div>
+                            <div class="node-description">
+                                Click on "New Workflow" on the n8n dashboard and name your workflow.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step3-details')">Show Details</button>
+                            <div id="step3-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Workflow Settings:</h6>
+                                    <ul>
+                                        <li>Workflow Name: Telegram User Scraping & DM</li>
+                                        <li>Trigger: Manual Trigger or Schedule Trigger</li>
+                                        <li>Save and Execute Mode: Manual for testing</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Configure Telegram Bot Node -->
+                <div class="flowchart-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fab fa-telegram"></i>
+                            Configure Telegram Bot Node
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Add the Telegram Bot node in n8n and configure it with your bot's API token.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-plug"></i>
+                                Telegram Bot API Connection
+                            </div>
+                            <div class="node-description">
+                                Use the Telegram Bot node to connect your bot with the Telegram API.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step4-details')">Show Details</button>
+                            <div id="step4-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Telegram Bot Node Configuration:</h6>
+                                    <ul>
+                                        <li>Node Type: Telegram Bot</li>
+                                        <li>Credentials: Bot Token (obtained from BotFather)</li>
+                                        <li>Operation: Get Updates</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example configuration for Telegram Bot node</span><br>
+                                        {<br>
+                                        &nbsp;&nbsp;<span class="string">"operation"</span>: <span class="string">"getUpdates"</span>,<br>
+                                        &nbsp;&nbsp;<span class="string">"additionalFields"</span>: {}<br>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Extract Channel Members -->
+                <div class="flowchart-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-user-friends"></i>
+                            Extract Channel Members
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Use the Telegram API to extract member information from each channel.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-code"></i>
+                                HTTP Request Node
+                            </div>
+                            <div class="node-description">
+                                Use the HTTP Request node to call the Telegram API and get channel member information.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step5-details')">Show Details</button>
+                            <div id="step5-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>HTTP Request Node Configuration:</h6>
+                                    <ul>
+                                        <li>Method: GET</li>
+                                        <li>URL: https://api.telegram.org/bot<token>/getChatMembers</li>
+                                        <li>Parameters: chat_id (channel ID)</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example API call to get channel members</span><br>
+                                        <span class="keyword">GET</span> https://api.telegram.org/bot123456789:ABCdefGHIjklMNOpqrsTUVwxyz/getChatMembers?chat_id=@channelname
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Filter Unique Users -->
+                <div class="flowchart-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-filter"></i>
+                            Filter Unique Users
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Filter users from all channels to keep only unique users so that no user receives duplicate DMs.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-code-branch"></i>
+                                Function Node
+                            </div>
+                            <div class="node-description">
+                                Use the Function node to remove duplicate users and create a list of unique users.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step6-details')">Show Details</button>
+                            <div id="step6-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Function Node Configuration:</h6>
+                                    <ul>
+                                        <li>Function: JavaScript</li>
+                                        <li>Input: User data from all channels</li>
+                                        <li>Output: List of unique users</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// JavaScript code to filter unique users</span><br>
+                                        <span class="keyword">const</span> users = [];<br>
+                                        <span class="keyword">const</span> uniqueUsers = [];<br>
+                                        <br>
+                                        <span class="comment">// Collect all users from all channels</span><br>
+                                        <span class="keyword">for</span> (<span class="keyword">const</span> item of $input.all()) {<br>
+                                        &nbsp;&nbsp;<span class="keyword">if</span> (item.json.result) {<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;users.push(...item.json.result);<br>
+                                        &nbsp;&nbsp;}<br>
+                                        }<br>
+                                        <br>
+                                        <span class="comment">// Filter unique users by user ID</span><br>
+                                        <span class="keyword">const</span> seen = <span class="keyword">new</span> <span class="function">Set</span>();<br>
+                                        <span class="keyword">for</span> (<span class="keyword">const</span> user of users) {<br>
+                                        &nbsp;&nbsp;<span class="keyword">if</span> (!seen.has(user.user.id)) {<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;seen.add(user.user.id);<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;uniqueUsers.push(user.user);<br>
+                                        &nbsp;&nbsp;}<br>
+                                        }<br>
+                                        <br>
+                                        <span class="keyword">return</span> uniqueUsers.map(user => ({ json: user }));
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 7: Create Message Template -->
+                <div class="flowchart-step">
+                    <div class="step-number">7</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-envelope"></i>
+                            Create Message Template
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Create an attractive and effective message template to send to users as DMs.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-file-alt"></i>
+                                Set Node
+                            </div>
+                            <div class="node-description">
+                                Use the Set node to prepare a message template that will be sent to users as DMs.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step7-details')">Show Details</button>
+                            <div id="step7-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Set Node Configuration:</h6>
+                                    <ul>
+                                        <li>Variables: message, userId</li>
+                                        <li>Message Template: Personalized message</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example message template</span><br>
+                                        {<br>
+                                        &nbsp;&nbsp;<span class="string">"message"</span>: <span class="string">"Hello {{firstName}}, we noticed you're active in one of our channels. Visit our website to learn about our new offers!"</span>,<br>
+                                        &nbsp;&nbsp;<span class="string">"userId"</span>: <span class="string">"{{id}}"</span><br>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 8: Send DM to Users -->
+                <div class="flowchart-step">
+                    <div class="step-number">8</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-paper-plane"></i>
+                            Send DM to Users
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Send DMs to all unique users using the prepared message template.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-robot"></i>
+                                Telegram Bot Node (DM)
+                            </div>
+                            <div class="node-description">
+                                Use the Telegram Bot node to send DMs to users.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step8-details')">Show Details</button>
+                            <div id="step8-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Telegram Bot Node (DM) Configuration:</h6>
+                                    <ul>
+                                        <li>Node Type: Telegram Bot</li>
+                                        <li>Credentials: Bot Token</li>
+                                        <li>Operation: Send Message</li>
+                                        <li>Chat ID: {{userId}}</li>
+                                        <li>Text: {{message}}</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example configuration for sending DM</span><br>
+                                        {<br>
+                                        &nbsp;&nbsp;<span class="string">"operation"</span>: <span class="string">"sendMessage"</span>,<br>
+                                        &nbsp;&nbsp;<span class="string">"chatId"</span>: <span class="string">"{{userId}}"</span>,<br>
+                                        &nbsp;&nbsp;<span class="string">"text"</span>: <span class="string">"{{message}}"</span>,<br>
+                                        &nbsp;&nbsp;<span class="string">"additionalFields"</span>: {}<br>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 9: Track Message Responses -->
+                <div class="flowchart-step">
+                    <div class="step-number">9</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-chart-line"></i>
+                            Track Message Responses
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Track responses to the sent DMs and store them in a database.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-database"></i>
+                                Database Node
+                            </div>
+                            <div class="node-description">
+                                Use the Database node to store sent messages and received responses in a database.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step9-details')">Show Details</button>
+                            <div id="step9-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Database Node Configuration:</h6>
+                                    <ul>
+                                        <li>Database Type: MySQL, PostgreSQL, or MongoDB</li>
+                                        <li>Operation: Insert</li>
+                                        <li>Table: message_logs</li>
+                                        <li>Fields: userId, message, timestamp, response</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example database insert query</span><br>
+                                        <span class="keyword">INSERT INTO</span> message_logs (userId, message, timestamp, response)<br>
+                                        <span class="keyword">VALUES</span> ({{userId}}, {{message}}, {{timestamp}}, {{response}})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 10: Schedule Regular Execution -->
+                <div class="flowchart-step">
+                    <div class="step-number">10</div>
+                    <div class="step-content">
+                        <div class="step-title">
+                            <i class="fas fa-clock"></i>
+                            Schedule Regular Execution
+                            <span class="ai-tech-badge">AI Tech</span>
+                        </div>
+                        <div class="step-description">
+                            Set a schedule to run the workflow regularly so that new users can also be sent DMs.
+                        </div>
+                        <div class="node-details">
+                            <div class="node-title">
+                                <i class="fas fa-calendar-alt"></i>
+                                Schedule Trigger Node
+                            </div>
+                            <div class="node-description">
+                                Use the Schedule Trigger node to run the workflow at regular intervals.
+                            </div>
+                            <button class="toggle-btn" onclick="toggleCollapse('step10-details')">Show Details</button>
+                            <div id="step10-details" class="collapsible">
+                                <div class="node-configuration">
+                                    <h6>Schedule Trigger Node Configuration:</h6>
+                                    <ul>
+                                        <li>Trigger Type: Schedule Trigger</li>
+                                        <li>Interval: Daily, Weekly, or Monthly</li>
+                                        <li>Time: Execute at specified time</li>
+                                    </ul>
+                                    <div class="code-block">
+                                        <span class="comment">// Example cron expression for daily execution at 9 AM</span><br>
+                                        <span class="string">"0 9 * * *"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Flowchart -->
+        <section class="visual-flowchart">
+            <h2 class="section-title">Visual Workflow Diagram</h2>
+            <div class="visual-flowchart-container" id="visual-flowchart">
+                <!-- Flowchart nodes will be dynamically generated here -->
+            </div>
+        </section>
+
+        <!-- Node Details -->
+        <section class="flowchart-container">
+            <h2 class="section-title">n8n Nodes Detailed Explanation</h2>
+            <div class="accordion" id="nodesAccordion">
+                <!-- Manual Trigger Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingManualTrigger">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseManualTrigger" aria-expanded="true" aria-controls="collapseManualTrigger">
+                            <i class="fas fa-play-circle"></i> Manual Trigger Node
+                        </button>
+                    </h2>
+                    <div id="collapseManualTrigger" class="accordion-collapse collapse show" aria-labelledby="headingManualTrigger" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To start the workflow manually. This is useful during testing.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Manual Trigger</li>
+                                <li>No special configuration required</li>
+                            </ul>
+                            <p><strong>Usage:</strong> Used as the first node in the workflow, especially during development and testing phases.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Trigger Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingScheduleTrigger">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseScheduleTrigger" aria-expanded="false" aria-controls="collapseScheduleTrigger">
+                            <i class="fas fa-clock"></i> Schedule Trigger Node
+                        </button>
+                    </h2>
+                    <div id="collapseScheduleTrigger" class="accordion-collapse collapse" aria-labelledby="headingScheduleTrigger" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To run the workflow automatically at a specified time.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Schedule Trigger</li>
+                                <li>Interval: Daily, Weekly, Monthly, or custom cron expression</li>
+                                <li>Time: Execute at specified time</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To run the workflow regularly in production, such as every day at 9 AM.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Telegram Bot Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTelegramBot">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTelegramBot" aria-expanded="false" aria-controls="collapseTelegramBot">
+                            <i class="fab fa-telegram"></i> Telegram Bot Node
+                        </button>
+                    </h2>
+                    <div id="collapseTelegramBot" class="accordion-collapse collapse" aria-labelledby="headingTelegramBot" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To interact with the Telegram API, such as sending messages, receiving messages, and getting channel information.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Telegram Bot</li>
+                                <li>Credentials: Bot Token (obtained from BotFather)</li>
+                                <li>Operation: Get Updates, Send Message, Get Chat Members, etc.</li>
+                            </ul>
+                            <p><strong>Usage:</strong> This node is used multiple times in the workflow - to get channel members and to send DMs to users.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HTTP Request Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingHTTPRequest">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHTTPRequest" aria-expanded="false" aria-controls="collapseHTTPRequest">
+                            <i class="fas fa-globe"></i> HTTP Request Node
+                        </button>
+                    </h2>
+                    <div id="collapseHTTPRequest" class="accordion-collapse collapse" aria-labelledby="headingHTTPRequest" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To call any HTTP API, including the Telegram API.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: HTTP Request</li>
+                                <li>Method: GET, POST, PUT, DELETE, etc.</li>
+                                <li>URL: API endpoint</li>
+                                <li>Headers, Parameters, and Body: According to the API</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To get channel member information, especially when a specific function is not available in the Telegram Bot node.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Function Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingFunction">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFunction" aria-expanded="false" aria-controls="collapseFunction">
+                            <i class="fas fa-code"></i> Function Node
+                        </button>
+                    </h2>
+                    <div id="collapseFunction" class="accordion-collapse collapse" aria-labelledby="headingFunction" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To execute custom JavaScript code to process, transform, or filter data.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Function</li>
+                                <li>Code: JavaScript function</li>
+                                <li>Input: Data from previous node</li>
+                                <li>Output: Processed data</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To remove duplicate users, format data, or apply any custom logic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Set Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingSet">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSet" aria-expanded="false" aria-controls="collapseSet">
+                            <i class="fas fa-edit"></i> Set Node
+                        </button>
+                    </h2>
+                    <div id="collapseSet" class="accordion-collapse collapse" aria-labelledby="headingSet" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To set variables in the data or modify existing data.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Set</li>
+                                <li>Variables: Name and value</li>
+                                <li>Expression: Static value or dynamic expression</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To prepare message templates, set user IDs, or format any data.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingDatabase">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDatabase" aria-expanded="false" aria-controls="collapseDatabase">
+                            <i class="fas fa-database"></i> Database Node
+                        </button>
+                    </h2>
+                    <div id="collapseDatabase" class="accordion-collapse collapse" aria-labelledby="headingDatabase" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To interact with a database, such as inserting data, updating data, or querying data.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Database (MySQL, PostgreSQL, MongoDB, etc.)</li>
+                                <li>Credentials: Database connection details</li>
+                                <li>Operation: Insert, Update, Select, Delete</li>
+                                <li>Query: SQL or NoSQL query</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To store sent messages and received responses, save user data, or persist any data.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IF Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingIF">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseIF" aria-expanded="false" aria-controls="collapseIF">
+                            <i class="fas fa-code-branch"></i> IF Node
+                        </button>
+                    </h2>
+                    <div id="collapseIF" class="accordion-collapse collapse" aria-labelledby="headingIF" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To split the workflow based on conditions.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: IF</li>
+                                <li>Conditions: One or more conditions</li>
+                                <li>Logical Operators: AND, OR</li>
+                                <li>Outputs: True and False outputs</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To take different actions based on user responses, or to direct the workflow in different directions based on any condition.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Switch Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingSwitch">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSwitch" aria-expanded="false" aria-controls="collapseSwitch">
+                            <i class="fas fa-exchange-alt"></i> Switch Node
+                        </button>
+                    </h2>
+                    <div id="collapseSwitch" class="accordion-collapse collapse" aria-labelledby="headingSwitch" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To split the workflow into multiple branches based on the value of data.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Switch</li>
+                                <li>Conditions: Multiple conditions</li>
+                                <li>Outputs: One output for each condition</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To go into different flows based on user responses, such as different processes for "Yes", "No", or "Maybe".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Merge Node -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingMerge">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMerge" aria-expanded="false" aria-controls="collapseMerge">
+                            <i class="fas fa-code-branch"></i> Merge Node
+                        </button>
+                    </h2>
+                    <div id="collapseMerge" class="accordion-collapse collapse" aria-labelledby="headingMerge" data-bs-parent="#nodesAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Purpose:</strong> To merge data from multiple branches.</p>
+                            <p><strong>Configuration:</strong></p>
+                            <ul>
+                                <li>Node Type: Merge</li>
+                                <li>Merge Mode: Combine, Pass-through, Keep Only Set, etc.</li>
+                                <li>Inputs: Multiple inputs</li>
+                            </ul>
+                            <p><strong>Usage:</strong> To bring together data from different sources, such as merging user data from different channels.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <div class="fab" id="fab">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-top" id="scrollTop">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Hide loader when page is loaded
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1000);
+        });
+
+        // Toggle collapsible sections
+        function toggleCollapse(id) {
+            const element = document.getElementById(id);
+            element.classList.toggle('active');
+        }
+
+        // Create visual flowchart
+        function createVisualFlowchart() {
+            const container = document.getElementById('visual-flowchart');
+            const nodes = [
+                { id: 'bot', icon: 'fab fa-telegram', title: 'Create Bot', description: 'Create Telegram bot', x: 50, y: 50 },
+                { id: 'admin', icon: 'fas fa-user-shield', title: 'Add as Admin', description: 'Add bot to channels', x: 300, y: 50 },
+                { id: 'workflow', icon: 'fas fa-project-diagram', title: 'Create Workflow', description: 'Create n8n workflow', x: 550, y: 50 },
+                { id: 'configure', icon: 'fas fa-cog', title: 'Configure Bot', description: 'Configure Telegram bot node', x: 800, y: 50 },
+                { id: 'extract', icon: 'fas fa-user-friends', title: 'Extract Members', description: 'Extract channel members', x: 800, y: 250 },
+                { id: 'filter', icon: 'fas fa-filter', title: 'Filter Users', description: 'Filter unique users', x: 550, y: 250 },
+                { id: 'template', icon: 'fas fa-envelope', title: 'Message Template', description: 'Create message template', x: 300, y: 250 },
+                { id: 'send', icon: 'fas fa-paper-plane', title: 'Send DM', description: 'Send DM to users', x: 50, y: 250 },
+                { id: 'track', icon: 'fas fa-chart-line', title: 'Track Responses', description: 'Track message responses', x: 50, y: 450 },
+                { id: 'schedule', icon: 'fas fa-clock', title: 'Schedule', description: 'Schedule regular execution', x: 300, y: 450 }
+            ];
+
+            const connections = [
+                { from: 'bot', to: 'admin' },
+                { from: 'admin', to: 'workflow' },
+                { from: 'workflow', to: 'configure' },
+                { from: 'configure', to: 'extract' },
+                { from: 'extract', to: 'filter' },
+                { from: 'filter', to: 'template' },
+                { from: 'template', to: 'send' },
+                { from: 'send', to: 'track' },
+                { from: 'track', to: 'schedule' }
+            ];
+
+            // Create connections
+            connections.forEach(conn => {
+                const fromNode = nodes.find(n => n.id === conn.from);
+                const toNode = nodes.find(n => n.id === conn.to);
+                
+                const connector = document.createElement('div');
+                connector.className = 'flowchart-connector';
+                
+                // Calculate connector position and dimensions
+                const x1 = fromNode.x + 100;
+                const y1 = fromNode.y + 60;
+                const x2 = toNode.x + 100;
+                const y2 = toNode.y + 60;
+                
+                const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                
+                connector.style.width = `${length}px`;
+                connector.style.height = '3px';
+                connector.style.left = `${x1}px`;
+                connector.style.top = `${y1}px`;
+                connector.style.transform = `rotate(${angle}deg)`;
+                connector.style.transformOrigin = '0 0';
+                
+                container.appendChild(connector);
+            });
+
+            // Create nodes
+            nodes.forEach(node => {
+                const nodeElement = document.createElement('div');
+                nodeElement.className = 'flowchart-node';
+                nodeElement.style.left = `${node.x}px`;
+                nodeElement.style.top = `${node.y}px`;
+                
+                nodeElement.innerHTML = `
+                    <i class="${node.icon}"></i>
+                    <h4>${node.title}</h4>
+                    <p>${node.description}</p>
+                `;
+                
+                container.appendChild(nodeElement);
+            });
+        }
+
+        // Initialize visual flowchart
+        createVisualFlowchart();
+
+        // Add animation to flowchart steps on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.flowchart-step').forEach(step => {
+            observer.observe(step);
+        });
+
+        // Scroll to top functionality
+        const scrollTopButton = document.getElementById('scrollTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollTopButton.classList.add('visible');
+            } else {
+                scrollTopButton.classList.remove('visible');
+            }
+        });
+        
+        scrollTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // FAB functionality
+        const fab = document.getElementById('fab');
+        fab.addEventListener('click', () => {
+            alert('AI Assistant: How can I help you with your Telegram automation workflow?');
+        });
+
+        // Add smooth scrolling to anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
